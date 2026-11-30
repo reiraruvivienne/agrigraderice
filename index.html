@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriGrade ★ Rice Quality Explorer</title>
+<style>
+
+/* ===== SISTEM NAVIGASI HALAMAN ===== */
+
+/* Semua halaman disembunyikan terlebih dahulu */
+.page-section {
+    display: none;
+}
+
+/* Halaman yang sedang aktif */
+.page-section.active {
+    display: block;
+}
+
+/* Halaman utama */
+#home {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+}
+
+/* Halaman utama saat tidak aktif */
+#home:not(.active) {
+    display: none;
+}
+
+/* Konten halaman lain */
+.page-section:not(#home) {
+    width: 100%;
+}
+
+/* Mencegah halaman lain ikut tampil */
+.page-section:not(.active) {
+    display: none;
+}
+/* Navigasi antarhalaman */
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* Halaman utama berada tepat di tengah */
+
+#home.active {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+:root{
+  --blue:#087fbd; --blue-dark:#075b91; --cyan:#20c5df; --cyan-light:#dff8ff;
+  --sky:#eafaff; --yellow:#ffe34d; --orange:#ff9d35; --ink:#23445a;
+  --white:#fff; --line:#b8e8f5; --shadow:0 12px 30px rgba(0,91,145,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:Trebuchet MS,Arial,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 15% 12%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#d8f7ff,#f5fdff 55%,#c9f0ff);background-size:34px 34px,auto}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.site-header{height:68px;padding:10px 4vw;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.83);border-bottom:3px solid #8be4f4;box-shadow:0 3px 14px #3ca9c522}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:25px;color:var(--blue-dark);letter-spacing:.4px}
+.brand-mark{width:39px;height:39px;border-radius:50% 50% 45% 45%;display:grid;place-items:center;background:linear-gradient(145deg,var(--yellow),#ffb33e);color:#fff;border:3px solid #fff;box-shadow:0 2px 7px #1887aa55;font-size:22px}
+.header-note{font-size:13px;font-weight:bold;color:#3999b8;letter-spacing:1px}
+main{max-width:1200px;margin:auto;padding:26px 22px 55px}
+.screen{display:none;animation:appear .35s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.home{min-height:calc(100vh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.home:before,.home:after{content:"";position:absolute;border-radius:50%;background:#fff8;pointer-events:none}
+.home:before{width:250px;height:250px;left:-110px;top:8%}.home:after{width:330px;height:330px;right:-130px;bottom:0}
+.welcome-small{font-size:clamp(19px,3vw,27px);font-weight:bold;color:#0369A7;text-shadow:0 2px 3px #36BAF2;margin:0 0 -5px;position:relative;z-index:1}
+.home h1{
+  font-size:clamp(48px,8vw,88px);
+  line-height:1;
+  margin:8px 0 12px;
+  color:#006BA9;
+  text-shadow:0 4px 0 #A7E0F5,
+              0 7px 14px #075b9170;
+  letter-spacing:1px;
+  position:relative;
+  z-index:1
+}
+.home-subtitle{font-size:clamp(16px,2.3vw,21px);margin:0 0 28px;color:#287c9e;position:relative;z-index:1}
+.menu-list{display:flex;flex-direction:column;gap:15px;width:min(390px,88vw);position:relative;z-index:1}
+.menu-button{border:3px solid #fff;border-radius:50px;padding:14px 25px;background:linear-gradient(180deg,#fff,#bceefa 48%,#60d4e9);color:#086b9f;font-weight:900;font-size:clamp(20px,3vw,25px);letter-spacing:.5px;box-shadow:0 6px 0 #269dc0,0 10px 18px #126c9630;transition:.18s}
+.menu-button:hover{transform:translateY(-3px);filter:saturate(1.12);box-shadow:0 9px 0 #269dc0,0 13px 20px #126c9630}
+.menu-button:active{transform:translateY(3px);box-shadow:0 3px 0 #269dc0}
+.menu-button span{float:right;color:#168bc0}
+.home-foot{margin-top:30px;font-size:13px;color:#5595aa;position:relative;z-index:1}
+.page-top{display:flex;align-items:center;gap:16px;margin:4px 0 22px}
+.back-button{border:2px solid white;background:linear-gradient(#fff,#c9f3fb);color:var(--blue-dark);border-radius:25px;padding:10px 17px;font-weight:bold;box-shadow:0 3px 0 #54b9d3}
+.page-title{margin:0;color:var(--blue-dark);font-size:clamp(27px,4vw,39px);text-shadow:0 1px white}
+.page-lead{font-size:17px;line-height:1.65;margin:0 0 22px;color:#426b7d}
+.panel{background:rgba(255,255,255,.92);border:2px solid #b8ebf7;border-radius:22px;padding:23px;margin:0 0 20px;box-shadow:var(--shadow)}
+.panel h3{color:#087caf;font-size:22px;margin:0 0 12px}
+.panel h4{color:#1689b0;font-size:18px;margin:18px 0 8px}
+.panel p,.panel li{font-size:16px;line-height:1.7}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.term-card{background:linear-gradient(145deg,#f4fdff,#e1f8ff);border:1px solid #b6e8f4;border-radius:16px;padding:18px}
+.term-card h3{margin:0 0 8px;font-size:20px}
+.formula{padding:14px 16px;background:#fff9d8;border:2px dashed #f3ca48;border-radius:12px;font-weight:bold;text-align:center;color:#6e5a16;font-size:17px;line-height:1.6;margin:12px 0}
+.note{background:#fff8d8;border-left:5px solid #ffd84d;border-radius:8px;padding:13px 16px;line-height:1.6;font-size:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;background:#fff}
+th,td{border:1px solid #9bd9e9;padding:12px 10px;text-align:center;font-size:15px}
+th{background:#c9f2fb;color:#075b91;font-weight:900}
+td:first-child{text-align:left}
+.table-caption{font-weight:bold;color:#087caf;margin:15px 0 8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-weight:bold;font-size:15px;color:#245b76}
+.field input,.field select{width:100%;padding:12px 13px;border:2px solid #b9e4ee;border-radius:10px;background:#fbfeff;color:#23445a;outline:none;font-size:16px}
+.field input:focus,.field select:focus{border-color:#1ab6d4;box-shadow:0 0 0 3px #20c5df22}
+.full{grid-column:1/-1}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.primary,.secondary{border:0;border-radius:12px;padding:13px 21px;font-size:16px;font-weight:900}
+.primary{background:linear-gradient(#27c6df,#0789c0);color:white;box-shadow:0 4px 0 #086d9c}
+.secondary{background:#e9faff;color:#087caf;border:2px solid #a9e2ef}
+.result-box{display:none;margin-top:22px;border:2px solid #8ed9e9;background:#f3fdff;border-radius:16px;padding:20px}
+.result-box.show{display:block}
+.result-grade{font-size:27px;font-weight:900;color:#087caf;margin:4px 0 10px}
+.result-list{line-height:1.8;font-size:16px}
+.status{padding:12px 14px;border-radius:10px;background:#fff6d5;margin:12px 0;line-height:1.6}
+.steps{counter-reset:step;display:grid;gap:14px}
+.step{counter-increment:step;display:grid;grid-template-columns:54px 1fr;gap:15px;align-items:start;background:#f3fcff;border:1px solid #bce8f2;border-radius:15px;padding:17px}
+.step:before{content:counter(step);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(#ffe86b,#ffbd3e);color:#6d5a12;font-size:22px;font-weight:900;border:3px solid white;box-shadow:0 2px 5px #b18b2455}
+.step h3{margin:0 0 6px;color:#087caf;font-size:20px}
+.step p{margin:0}
+footer{text-align:center;padding:18px;color:#5291a7;font-size:13px}
+@media(max-width:700px){main{padding:20px 14px 40px}.site-header{padding:8px 15px}.header-note{display:none}.grid-2,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}.page-top{align-items:flex-start;flex-direction:column;gap:10px}.step{grid-template-columns:42px 1fr}.step:before{width:36px;height:36px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="brand"><span class="brand-mark">A</span> AgriGrade</div>
+  <div class="header-note">RICE QUALITY EXPLORER</div>
+</header>
+<main>
+  <section id="home" class="screen active home">
+    <p class="welcome-small">welcome to</p>
+    <h1>AgriGrade</h1>
+    <p class="home-subtitle">Sistem Informasi dan Grading Mutu Gabah</p>
+    <nav class="menu-list" aria-label="Menu utama">
+      <button class="menu-button" onclick="showScreen('riceklopedia')">Riceklopedia <span>➜</span></button>
+      <button class="menu-button" onclick="showScreen('input')">Ricecord <span>➜</span></button>
+      <button class="menu-button" onclick="showScreen('testing')">Riceperiment <span>➜</span></button>
+    </nav>
+    <p class="home-foot">Informasi mutu gabah · Penilaian kualitas · Pelajari metode pengujian</p>
+  </section>
+
+  <section id="riceklopedia" class="screen">
+    <div class="page-top"><button class="back-button" onclick="showScreen('home')">← Menu Utama</button><h2 class="page-title">Riceklopedia</h2></div>
+    <p class="page-lead">Kenali istilah, parameter mutu, rumus perhitungan, dan batas kelas mutu gabah berdasarkan SNI 224:2023.</p>
+    <div class="panel">
+      <h3>Mengenal gabah</h3>
+      <p>Gabah adalah hasil perontokan padi (<i>Oryza sativa</i> L.) yang menjadi bahan untuk menghasilkan beras sebagai bahan pangan. SNI 224:2023 mengelompokkan gabah berdasarkan proses budidaya, status penanganan, dan kelas mutunya.</p>
+      <div class="grid-2">
+        <div class="term-card"><h3>GKP — Gabah Kering Panen</h3><p>Gabah hasil panen dari proses perontokan yang siap untuk dikeringkan.</p></div>
+        <div class="term-card"><h3>GKG — Gabah Kering Giling</h3><p>Gabah yang telah mengalami proses pengeringan dan siap untuk digiling.</p></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Parameter mutu khusus</h3>
+      <div class="grid-2">
+        <article class="term-card">
+          <h3>1. Kadar air</h3>
+          <p>Jumlah kandungan air pada gabah dalam basis basah. Nilai kadar air dinyatakan dalam persen (%).</p>
+          <div class="formula">Kadar air basis basah (%) =<br>(berat awal − berat setelah pengeringan) ÷ berat awal × 100%</div>
+          <p><b>Catatan:</b> Rumus di atas merupakan estimasi gravimetrik dari perubahan bobot. Untuk pengujian sesuai SNI, penentuan kadar air mengacu pada AOAC Official Method 930.15.</p>
+        </article>
+        <article class="term-card">
+          <h3>2. Butir gabah hampa</h3>
+          <p>Gabah yang tidak berisi butir beras.</p>
+          <div class="formula">Kadar gabah hampa (%) =<br>berat gabah hampa ÷ berat contoh × 100%</div>
+          <p>Contoh: 0,8 g gabah hampa dari contoh 100 g menghasilkan 0,8%.</p>
+        </article>
+        <article class="term-card">
+          <h3>3. Butir gabah rusak</h3>
+          <p>Gabah yang mengalami kerusakan, antara lain kerusakan fisik, berkecambah, serangan organisme pengganggu tumbuhan, dan kerusakan fisiologis saat penanganan panen.</p>
+          <div class="formula">Kadar gabah rusak (%) =<br>berat gabah rusak ÷ berat contoh × 100%</div>
+        </article>
+        <article class="term-card">
+          <h3>4. Benda asing</h3>
+          <p>Benda-benda seperti pasir, tanah, potongan/sisa batang dan daun, serta biji-bijian lain yang bukan gabah.</p>
+          <div class="formula">Kadar benda asing (%) =<br>berat benda asing ÷ berat contoh × 100%</div>
+        </article>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Persyaratan mutu umum</h3>
+      <ol>
+        <li>Bebas hama dan penyakit.</li>
+        <li>Bebas bau apak, asam, atau bau asing lainnya.</li>
+        <li>Bebas dari bahan kimia yang membahayakan dan merugikan serta aman bagi konsumen, sesuai ketentuan peraturan perundangan.</li>
+      </ol>
+      <div class="note">Pemeriksaan visual atau penciuman tidak dapat membuktikan gabah pasti bebas residu pestisida, logam berat, dan mikotoksin. SNI merujuk metode laboratorium untuk pengujian bahan kimia tersebut.</div>
+    </div>
+    <div class="panel">
+      <h3>Tabel grading gabah — SNI 224:2023</h3>
+      <p>Batas berikut merupakan nilai maksimal (%) untuk setiap parameter mutu khusus.</p>
+      <div class="table-caption">Tabel 1. Gabah Kering Panen (GKP)</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Komponen mutu</th><th>Satuan</th><th>Premium</th><th>Medium I</th><th>Medium II</th></tr></thead>
+        <tbody>
+          <tr><td>Kadar air (maksimal)</td><td>%</td><td>22,0</td><td>25,0</td><td>30,0</td></tr>
+          <tr><td>Butir gabah hampa (maksimal)</td><td>%</td><td>1,0</td><td>2,0</td><td>3,0</td></tr>
+          <tr><td>Butir gabah rusak (maksimal)</td><td>%</td><td>0,5</td><td>1,5</td><td>3,0</td></tr>
+          <tr><td>Benda asing (maksimal)</td><td>%</td><td>0,01</td><td>0,05</td><td>0,10</td></tr>
+        </tbody>
+      </table></div>
+      <div class="table-caption">Tabel 2. Gabah Kering Giling (GKG)</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Komponen mutu</th><th>Satuan</th><th>Premium</th><th>Medium I</th><th>Medium II</th></tr></thead>
+        <tbody>
+          <tr><td>Kadar air (maksimal)</td><td>%</td><td>14,0</td><td>14,0</td><td>15,0</td></tr>
+          <tr><td>Butir gabah hampa (maksimal)</td><td>%</td><td>1,0</td><td>2,0</td><td>3,0</td></tr>
+          <tr><td>Butir gabah rusak (maksimal)</td><td>%</td><td>0,5</td><td>1,5</td><td>3,0</td></tr>
+          <tr><td>Benda asing (maksimal)</td><td>%</td><td>0,01</td><td>0,05</td><td>0,10</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">Kelas mutu ditentukan dengan membandingkan seluruh parameter terhadap batas maksimal kelas. Semua parameter mutu khusus harus memenuhi batas kelas yang dinyatakan.</div>
+    </div>
+    <div class="panel">
+      <h3>Istilah kelas mutu</h3>
+      <div class="grid-2">
+        <div class="term-card"><h3>Premium</h3><p>Gabah yang memenuhi persyaratan kelas mutu premium.</p></div>
+        <div class="term-card"><h3>Medium I &amp; Medium II</h3><p>Gabah yang memenuhi persyaratan kelas mutu Medium I atau Medium II sesuai batas pada tabel SNI.</p></div>
+      </div>
+    </div>
+    <p class="note">Sumber materi: SNI 224:2023 Gabah, khususnya klausul 3, 4, 5, dan 7 serta Tabel 1 dan Tabel 2.</p>
+  </section>
+
+  <section id="input" class="screen">
+    <div class="page-top"><button class="back-button" onclick="showScreen('home')">← Menu Utama</button><h2 class="page-title">Ricecord</h2></div>
+    <p class="page-lead">Masukkan hasil pengamatan sampel gabah. Sistem akan membandingkan parameter mutu khusus dengan batas kelas pada SNI 224:2023.</p>
+    <div class="panel">
+      <h3>Data hasil pengujian</h3>
+      <form id="gradingForm">
+        <div class="form-grid">
+          <div class="field full"><label for="sampleType">Jenis gabah</label><select id="sampleType" required><option value="GKP">Gabah Kering Panen (GKP)</option><option value="GKG">Gabah Kering Giling (GKG)</option></select></div>
+          <div class="field"><label for="initialWeight">Bobot awal gabah (gram)</label><input type="number" id="initialWeight" min="0.001" step="0.001" placeholder="Contoh: 100" required></div>
+          <div class="field"><label for="finalWeight">Bobot setelah pengeringan (gram)</label><input type="number" id="finalWeight" min="0.001" step="0.001" placeholder="Contoh: 78" required></div>
+          <div class="field"><label for="empty">Gabah hampa (%)</label><input type="number" id="empty" min="0" max="100" step="0.01" placeholder="Contoh: 0.8" required></div>
+          <div class="field"><label for="damaged">Gabah rusak (%)</label><input type="number" id="damaged" min="0" max="100" step="0.01" placeholder="Contoh: 0.4" required></div>
+          <div class="field full"><label for="foreign">Benda asing (%)</label><input type="number" id="foreign" min="0" max="100" step="0.001" placeholder="Contoh: 0.01" required></div>
+        </div>
+        <h3 style="margin-top:26px">Persyaratan mutu umum</h3>
+        <div class="form-grid">
+          <div class="field"><label for="pest">Bebas hama dan penyakit?</label><select id="pest" required><option value="ya">Ya</option><option value="tidak">Tidak</option></select></div>
+          <div class="field"><label for="odor">Bebas bau apak, asam, atau bau asing?</label><select id="odor" required><option value="ya">Ya</option><option value="tidak">Tidak</option></select></div>
+          <div class="field full"><label for="chemical">Bebas bahan kimia berbahaya berdasarkan pengujian?</label><select id="chemical" required><option value="ya">Ya, telah diverifikasi</option><option value="tidak">Tidak memenuhi hasil pengujian</option><option value="belum">Belum diuji / belum diketahui</option></select></div>
+        </div>
+        <div class="note" style="margin-top:18px">Bobot awal dan bobot setelah pengeringan diperlukan untuk menentukan persentase kadar air.</div>
+        <div class="form-actions"><button type="submit" class="primary">✦ Proses Grading</button><button type="reset" class="secondary" id="resetBtn">Reset Data</button></div>
+      </form>
+      <div id="result" class="result-box" aria-live="polite"><h3>Hasil Grading</h3><div id="resultContent"></div></div>
+    </div>
+  </section>
+
+  <section id="testing" class="screen">
+    <div class="page-top"><button class="back-button" onclick="showScreen('home')">← Menu Utama</button><h2 class="page-title">Riceperiment</h2></div>
+    <p class="page-lead">Panduan ringkas empat parameter pengujian mutu khusus gabah, dirangkum dari klausul 7 SNI 224:2023.</p>
+    <div class="panel">
+      <h3>1. Pengujian kadar air</h3>
+      <div class="steps">
+        <div class="step"><div><h3>Siapkan contoh gabah</h3><p>Ambil contoh gabah yang mewakili sampel yang akan diuji.</p></div></div>
+        <div class="step"><div><h3>Lakukan pengujian kadar air</h3><p>Penentuan kadar air mengacu pada <b>AOAC Official Method 930.15</b> sebagaimana ditetapkan pada klausul 7.4 SNI 224:2023.</p></div></div>
+        <div class="step"><div><h3>Catat hasil pengujian</h3><p>Nyatakan hasil kadar air dalam persen (%) dan bandingkan dengan batas maksimal sesuai jenis gabah (GKP atau GKG) dan kelas mutunya.</p></div></div>
+      </div>
+      <div class="note" style="margin-top:15px">SNI 224:2023 merujuk metode AOAC 930.15, tetapi tidak merinci langkah operasional maupun rumus kadar air pada klausul 7.4. Karena itu, ikuti prosedur resmi metode AOAC yang digunakan laboratorium.</div>
+    </div>
+    <div class="panel">
+      <h3>2. Pengujian persentase gabah hampa</h3>
+      <div class="steps">
+        <div class="step"><div><h3>Timbang contoh</h3><p>Timbang 100 g gabah sebagai berat contoh.</p></div></div>
+        <div class="step"><div><h3>Pisahkan secara visual</h3><p>Pisahkan butir gabah hampa dari contoh menggunakan pinset dan kaca pembesar.</p></div></div>
+        <div class="step"><div><h3>Timbang hasil pemisahan</h3><p>Timbang bagian gabah hampa yang telah dipisahkan menggunakan neraca dengan ketelitian 0,01 g.</p></div></div>
+        <div class="step"><div><h3>Hitung persentase</h3><div class="formula">Gabah hampa (%) = berat gabah hampa (g) ÷ berat contoh (g) × 100%</div><p>Jika berat gabah hampa 0,8 g dari contoh 100 g, hasilnya 0,8%.</p></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>3. Pengujian persentase gabah rusak</h3>
+      <div class="steps">
+        <div class="step"><div><h3>Gunakan contoh 100 g</h3><p>Timbang 100 g gabah sebagai berat contoh.</p></div></div>
+        <div class="step"><div><h3>Identifikasi dan pisahkan</h3><p>Amati contoh secara visual. Pisahkan gabah yang rusak, misalnya rusak fisik, berkecambah, terserang organisme pengganggu tumbuhan, atau mengalami kerusakan fisiologis saat penanganan panen. Gunakan pinset dan kaca pembesar.</p></div></div>
+        <div class="step"><div><h3>Timbang dan hitung</h3><p>Timbang bagian gabah rusak dengan neraca ketelitian 0,01 g, kemudian hitung:</p><div class="formula">Gabah rusak (%) = berat gabah rusak (g) ÷ berat contoh (g) × 100%</div></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>4. Pengujian persentase benda asing</h3>
+      <div class="steps">
+        <div class="step"><div><h3>Gunakan contoh 100 g</h3><p>Timbang 100 g gabah sebagai berat contoh.</p></div></div>
+        <div class="step"><div><h3>Pisahkan benda asing</h3><p>Secara visual pisahkan pasir, tanah, potongan/sisa batang dan daun, serta biji-bijian lain yang bukan gabah. Gunakan pinset dan kaca pembesar.</p></div></div>
+        <div class="step"><div><h3>Timbang dan hitung</h3><p>Timbang benda asing yang telah dipisahkan menggunakan neraca ketelitian 0,01 g, kemudian hitung:</p><div class="formula">Benda asing (%) = berat benda asing (g) ÷ berat contoh (g) × 100%</div></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Peralatan pengujian visual (klausul 7.5.2)</h3>
+      <ul><li>Aluminium foil</li><li>Pinset</li><li>Neraca dengan ketelitian 0,01 g</li><li>Kaca pembesar</li></ul>
+      <p>Prinsip pengujian gabah hampa, gabah rusak, dan benda asing adalah pemisahan secara visual dari gabah contoh, kemudian masing-masing bagian ditimbang dan dihitung persentasenya terhadap berat contoh.</p>
+    </div>
+    <div class="panel">
+      <h3>Rujukan pengujian lain dalam SNI</h3>
+      <ul><li>Hama dan penyakit: pemeriksaan visual dengan indra penglihatan (7.1).</li><li>Bau apak dan bau lainnya: pemeriksaan dengan indra penciuman (7.2).</li><li>Residu pestisida: AOAC Official Method 2007.01 (7.3.1).</li><li>Logam berat: AOAC Official Method 986.15, 999.11, dan 2015.01 (7.3.2).</li><li>Mikotoksin: EN 17279 (7.3.3).</li></ul>
+    </div>
+  </section>
+</main>
+<footer>AgriGrade · Media pembelajaran grading gabah berdasarkan SNI 224:2023</footer>
+<script>
+function showScreen(screenId) {
+
+    // Menyembunyikan semua halaman
+    document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+    });
+
+    // Menampilkan halaman yang dipilih
+    document.getElementById(screenId).classList.add('active');
+
+    // Kembali ke posisi paling atas
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+
+}
+const standards={
+ GKP:{
+  'Premium':{moisture:22,empty:1,damaged:.5,foreign:.01},
+  'Medium I':{moisture:25,empty:2,damaged:1.5,foreign:.05},
+  'Medium II':{moisture:30,empty:3,damaged:3,foreign:.10}
+ },
+ GKG:{
+  'Premium':{moisture:14,empty:1,damaged:.5,foreign:.01},
+  'Medium I':{moisture:14,empty:2,damaged:1.5,foreign:.05},
+  'Medium II':{moisture:15,empty:3,damaged:3,foreign:.10}
+ }
+};
+const labels={moisture:'Kadar air',empty:'Gabah hampa',damaged:'Gabah rusak',foreign:'Benda asing'};
+document.getElementById('gradingForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ const type=document.getElementById('sampleType').value;
+ const initial=Number(document.getElementById('initialWeight').value);
+ const final=Number(document.getElementById('finalWeight').value);
+ const empty=Number(document.getElementById('empty').value);
+ const damaged=Number(document.getElementById('damaged').value);
+ const foreign=Number(document.getElementById('foreign').value);
+ const values=[initial,final,empty,damaged,foreign];
+ if(!values.every(Number.isFinite)||initial<=0||final<=0||final>initial||
+    [empty,damaged,foreign].some(v=>v<0||v>100)){
+   alert('Periksa kembali data. Bobot harus valid, bobot akhir tidak boleh melebihi bobot awal, dan persentase harus 0–100%.');return;
+ }
+ const moisture=((initial-final)/initial)*100;
+ const results={moisture,empty,damaged,foreign};
+ const classes=standards[type];
+ let grade='Tidak Memenuhi Kelas';
+ for(const name of ['Premium','Medium I','Medium II']){
+   const limit=classes[name];
+   if(Object.keys(results).every(k=>results[k]<=limit[k])){grade=name;break;}
+ }
+ const reached=classes[grade];
+ const problems=[];
+ const comparison=reached||classes['Medium II'];
+ Object.keys(results).forEach(k=>{if(results[k]>comparison[k])problems.push(labels[k]);});
+ const general={
+  pest:document.getElementById('pest').value,
+  odor:document.getElementById('odor').value,
+  chemical:document.getElementById('chemical').value
+ };
+ const generalIssues=[];
+ if(general.pest==='tidak')generalIssues.push('Sampel tidak bebas hama dan penyakit.');
+ if(general.odor==='tidak')generalIssues.push('Sampel memiliki bau yang tidak diperbolehkan.');
+ if(general.chemical==='tidak')generalIssues.push('Hasil pengujian menunjukkan bahan kimia berbahaya tidak memenuhi persyaratan.');
+ if(general.chemical==='belum')generalIssues.push('Status bahan kimia berbahaya belum diketahui karena belum diuji.');
+ const fmt=n=>Number(n).toFixed(2);
+ let advice=[];
+ if(moisture>(type==='GKP'?22:14))advice.push('Perhatikan kadar air dan lakukan pengeringan sesuai kebutuhan serta metode pengujian yang berlaku.');
+ if(empty>1)advice.push('Lakukan pembersihan dan pemisahan gabah hampa.');
+ if(damaged>.5)advice.push('Lakukan sortasi untuk memisahkan gabah rusak.');
+ if(foreign>.01)advice.push('Lakukan pembersihan untuk mengurangi benda asing.');
+ if(!advice.length)advice.push('Pertahankan kualitas dan lakukan penanganan serta penyimpanan gabah yang baik.');
+ const result=document.getElementById('result');
+ const content=document.getElementById('resultContent');
+ const gradeText=grade==='Tidak Memenuhi Kelas'?'Tidak memenuhi batas kelas Medium II':grade;
+ const generalText=generalIssues.length?generalIssues.map(x=>`<li>${x}</li>`).join(''):'<li>Seluruh pertanyaan mutu umum pada formulir dijawab memenuhi.</li>';
+ content.innerHTML=`
+  <p>Jenis gabah: <b>${type}</b></p>
+  <div class="result-grade">${gradeText}</div>
+  <p><b>Hasil parameter mutu khusus</b></p>
+  <ul class="result-list">
+   <li>Kadar air (estimasi): ${fmt(moisture)}%</li>
+   <li>Gabah hampa: ${fmt(empty)}%</li>
+   <li>Gabah rusak: ${fmt(damaged)}%</li>
+   <li>Benda asing: ${fmt(foreign)}%</li>
+  </ul>
+  <p><b>Parameter yang perlu diperhatikan:</b> ${problems.length?problems.join(', '):'Seluruh parameter mutu khusus memenuhi batas kelas yang dicapai.'}</p>
+  <div class="status"><b>Evaluasi mutu umum</b><ul>${generalText}</ul>
+  ${generalIssues.length?'Parameter mutu umum belum/tidak memenuhi atau belum terverifikasi. Karena itu, hasil kelas khusus ini tidak otomatis berarti sampel memenuhi seluruh persyaratan SNI.':''}</div>
+  <p><b>Rekomendasi penanganan</b></p><ul class="result-list">${advice.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p class="note">Kelas di atas ditentukan dari batas mutu khusus pada SNI 224:2023. Estimasi kadar air dari perubahan bobot hanya untuk simulasi dan tidak menggantikan pengujian AOAC Official Method 930.15.</p>`;
+ result.classList.add('show');
+ result.scrollIntoView({behavior:'smooth',block:'start'});
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+ document.getElementById('result').classList.remove('show');
+});
+</script>
+</body>
+</html>
